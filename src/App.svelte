@@ -16,7 +16,7 @@
 
 <main>
   <header>
-    <h1>Beat Pad</h1>
+    <h1>Padnan</h1>
     <nav>
       {#each Object.entries(tabs) as [id, label]}
         <button class:on={page === id} onclick={() => (page = id)}>{label}</button>
