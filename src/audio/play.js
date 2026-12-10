@@ -1,5 +1,5 @@
 import { getCtx } from './context.js'
-import { tone, noise } from './synths.js'
+import { tone, noise, setLevel } from './synths.js'
 
 const sounds = {
   kick: (t) => tone(t, { freq: 150, end: 40, dur: 0.3, vol: 1 }),
@@ -19,6 +19,8 @@ const sounds = {
   bell: (t) => [880, 1320].forEach((freq) => tone(t, { freq, dur: 0.6, vol: 0.2 }))
 }
 
-export function play(id) {
+export function play(id, vol = 1) {
+  if (!vol) return
+  setLevel(vol)
   sounds[id]?.(getCtx().currentTime)
 }

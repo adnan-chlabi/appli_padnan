@@ -2,11 +2,14 @@ import { getCtx, getMaster } from './context.js'
 
 function envelope(t, dur, vol) {
   const g = getCtx().createGain()
-  g.gain.setValueAtTime(vol, t)
+  g.gain.setValueAtTime(vol * level, t)
   g.gain.exponentialRampToValueAtTime(0.001, t + dur)
   g.connect(getMaster())
   return g
 }
+
+let level = 1
+export const setLevel = (v) => (level = v)
 
 export function tone(t, { freq, end, dur, type = 'sine', vol }) {
   const o = getCtx().createOscillator()

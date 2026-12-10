@@ -1,8 +1,13 @@
 <script>
   import { instruments } from '../data/instruments.js'
-  import { beat, toggle, addTrack, removeTrack } from '../state/beat.svelte.js'
+  import { beat, toggle, addTrack, removeTrack, setLength } from '../state/beat.svelte.js'
+  import { player } from '../state/player.svelte.js'
   import { play } from '../audio/play.js'
 
+  let part = $state(0)
+  let parts = $derived(beat.length / 8)
+  let shown = $derived(Math.min(part, parts - 1))
+  let playing = $derived(player.mode === 'pad' ? player.current : -1)
   let free = $derived(Object.keys(instruments).filter((id) => !beat.tracks.some((t) => t.id === id)))
 
   function add(id) {
@@ -11,17 +16,35 @@
   }
 </script>
 
+<div class="row">
+  {#each [8, 16, 32] as n}
+    <button class="btn" class:on={beat.length === n} onclick={() => setLength(n)}>{n} pas</button>
+  {/each}
+</div>
+{#if parts > 1}
+  <div class="row">
+    {#each Array(parts) as _, p}
+      <button class="btn part" class:on={shown === p} class:live={playing >= p * 8 && playing < p * 8 + 8}
+        onclick={() => (part = p)}>{p * 8 + 1}–{p * 8 + 8}</button>
+    {/each}
+  </div>
+{/if}
+
 <section class="scroll">
   {#each beat.tracks as t, i (t.id)}
-    <div class="track">
-      <div class="lab">
-        <button onclick={() => play(t.id)}>{instruments[t.id].name}</button>
-        <button aria-label="Enlever {instruments[t.id].name}" onclick={() => removeTrack(i)}>✕</button>
+    <div>
+      <div class="track">
+        <button class="name" onclick={() => play(t.id, t.vol)}>{instruments[t.id].name}</button>
+        {#each t.steps.slice(shown * 8, shown * 8 + 8) as on, k}
+          {@const j = shown * 8 + k}
+          <button class="s" class:alt={k >= 4} class:on class:now={playing === j}
+            aria-label="{instruments[t.id].name} pas {j + 1}" aria-pressed={!!on} onclick={() => toggle(i, j)}></button>
+        {/each}
       </div>
-      {#each t.steps as on, j}
-        <button class="s" class:alt={j >= 4} class:on class:now={beat.current === j}
-          aria-label="{instruments[t.id].name} pas {j + 1}" aria-pressed={!!on} onclick={() => toggle(i, j)}></button>
-      {/each}
+      <div class="row vol">
+        <input type="range" min="0" max="1.5" step="0.05" bind:value={t.vol} aria-label="Volume {instruments[t.id].name}" />
+        <button onclick={() => removeTrack(i)}>Enlever</button>
+      </div>
     </div>
   {/each}
 
@@ -40,16 +63,18 @@
 
 <style>
   section { display: flex; flex-direction: column; gap: 8px; }
-  .track { display: grid; grid-template-columns: 58px repeat(8, 1fr); gap: 4px; flex: 0 0 54px; }
-  .lab { display: flex; flex-direction: column; align-items: start; }
-  .lab button { flex: 1; border: 0; background: none; padding: 0; font-size: 12px; font-weight: 700; }
-  .lab button + button { font-weight: 400; color: var(--gris); }
+  section > * { flex-shrink: 0; }
+  .part { flex: 1; padding: 6px; }
+  .live { box-shadow: inset 0 -4px var(--accent); }
+  .track { display: grid; grid-template-columns: 58px repeat(8, 1fr); gap: 4px; height: 46px; }
+  .name { border: 0; background: none; padding: 0; text-align: left; font-size: 12px; font-weight: 700; }
   .s { padding: 0; border-radius: 4px; border: 1px solid var(--trait); background: var(--surface); }
   .s.alt { background: #cfd2ce; }
   .s.on { background: var(--encre); border-color: var(--encre); }
   .s.now { box-shadow: inset 0 -6px var(--accent); }
+  .vol { padding-left: 62px; }
+  .vol input { flex: 1; }
+  .vol button { border: 0; background: none; font-size: 11px; color: var(--gris); }
   h2 { margin: auto 0 4px; font-size: 18px; text-align: center; }
   .choix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: auto; }
-  .choix button { padding: 18px 4px; }
-  select { flex-shrink: 0; }
 </style>

@@ -1,5 +1,6 @@
 <script>
-  import { beat, toggleRun, clear } from '../state/beat.svelte.js'
+  import { beat, clear } from '../state/beat.svelte.js'
+  import { player, toggleRun } from '../state/player.svelte.js'
   import { save } from '../state/saves.svelte.js'
   import { startRecording, stopRecording } from '../audio/recorder.js'
 
@@ -14,7 +15,7 @@
     if (recording) stopRecording()
     else {
       startRecording()
-      if (!beat.running) toggleRun()
+      if (player.mode !== 'pad') toggleRun('pad')
     }
     recording = !recording
   }
@@ -25,7 +26,7 @@
   <button class="btn" class:rec={recording} onclick={toggleRecord}>{recording ? 'Finir l’audio' : 'Enregistrer l’audio'}</button>
   <button class="btn" onclick={clear}>Effacer</button>
 </div>
-<button class="play" onclick={toggleRun}>{beat.running ? 'Arrêter' : 'Lecture'}</button>
+<button class="play" onclick={() => toggleRun('pad')}>{player.mode === 'pad' ? 'Arrêter' : 'Lecture'}</button>
 
 <style>
   .btn { flex: 1; }

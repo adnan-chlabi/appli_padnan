@@ -5,12 +5,12 @@
 
 <article>
   <div class="row">
-    <strong>{item.name}</strong><span>{item.bpm} BPM</span>
+    <strong>{item.name}</strong><span>{item.tracks[0]?.steps.length ?? 8} pas, {item.bpm} BPM</span>
   </div>
   {#each item.tracks as t}
     <div class="mini">
       <small>{instruments[t.id].name}</small>
-      {#each t.steps as on}<i class:on></i>{/each}
+      {#each t.steps.slice(0, 8) as on}<i class:on></i>{/each}
     </div>
   {/each}
   <div class="row">

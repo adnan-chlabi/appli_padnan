@@ -2,9 +2,10 @@
   import PadPage from './pages/PadPage.svelte'
   import PresetsPage from './pages/PresetsPage.svelte'
   import SavesPage from './pages/SavesPage.svelte'
+  import SongPage from './pages/SongPage.svelte'
   import { load } from './state/beat.svelte.js'
 
-  const tabs = { pad: 'Pad', presets: 'Prefabs', saves: 'Mes beats' }
+  const tabs = { pad: 'Pad', presets: 'Prefabs', saves: 'Mes beats', song: 'Instru' }
   let page = $state('pad')
 
   function open(item) {
@@ -24,7 +25,8 @@
   </header>
   {#if page === 'pad'}<PadPage />
   {:else if page === 'presets'}<PresetsPage onopen={open} />
-  {:else}<SavesPage onopen={open} />{/if}
+  {:else if page === 'saves'}<SavesPage onopen={open} />
+  {:else}<SongPage />{/if}
 </main>
 
 <style>
