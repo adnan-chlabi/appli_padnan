@@ -1,0 +1,15 @@
+:root { --fond: #dcdedb; --surface: #eef0ed; --encre: #17181a; --gris: #565b5e; --trait: #b9bdb9; --accent: #ff4f12; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+html, body {
+  margin: 0; height: 100%; background: var(--fond); color: var(--encre); overflow: hidden;
+  font-family: Archivo, system-ui, sans-serif; touch-action: manipulation; color-scheme: light;
+}
+button, select { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; align-items: center; gap: 8px; }
+.btn, select { padding: 10px 6px; border-radius: 6px; border: 1px solid var(--trait); background: var(--surface); font-weight: 600; font-size: 13px; }
+.btn.on { background: var(--encre); border-color: var(--encre); color: #fff; }
+input[type='range'] { accent-color: var(--encre); }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.list { display: flex; flex-direction: column; gap: 12px; }
+.list > * { flex-shrink: 0; }
